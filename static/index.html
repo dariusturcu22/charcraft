@@ -3,12 +3,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>CharCraft</title>
+  <title>CharCraft · cookie cutters &amp; cross-stitch from your art</title>
   <meta name="description" content="Turn character artwork into 3D-printable cookie cutters and cross-stitch patterns.">
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍪</text></svg>">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' shape-rendering='crispEdges'%3E%3Cpath fill='%2324160c' d='M2 0h4v1H2zM1 1h1v1H1zM6 1h1v1H6zM0 2h1v4H0zM7 2h1v4H7zM1 6h1v1H1zM6 6h1v1H6zM2 7h4v1H2z'/%3E%3Cpath fill='%23e09a5c' d='M2 1h4v1H2zM1 2h6v4H1zM2 6h4v1H2z'/%3E%3Cpath fill='%235b3417' d='M3 2h1v1H3zM5 3h1v1H5zM2 4h1v1H2zM4 5h1v1H4z'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/style.css">
   <script type="importmap">
   { "imports": {
@@ -19,147 +19,200 @@
 </head>
 <body>
   <header class="top">
-    <div class="wrap">
-      <div class="brand">
-        <span class="logo" aria-hidden="true">✦</span>
-        <div>
-          <h1>CharCraft</h1>
-          <p>Turn character art into cookie cutters and cross-stitch patterns.</p>
-        </div>
+    <div class="wrap hd">
+      <span class="sprite" data-sprite="cookie" data-px="4" aria-hidden="true"></span>
+      <span class="logo">CharCraft</span>
+      <span class="tagline">cookie cutters &amp; cross-stitch from your art</span>
+      <div class="seg step" role="tablist" aria-label="What to make">
+        <button role="tab" data-mode="cutter" class="on" aria-selected="true">Cookie cutter</button>
+        <button role="tab" data-mode="stitch" aria-selected="false">Cross-stitch</button>
       </div>
     </div>
   </header>
+  <div class="drip" aria-hidden="true"></div>
 
   <main class="wrap">
-    <nav class="modes" role="tablist">
-      <button class="mode active" role="tab" data-mode="cutter" aria-selected="true">
-        <strong>Cookie cutter</strong><span>3D-printable cutter + face stamp (STL)</span>
-      </button>
-      <button class="mode" role="tab" data-mode="stitch" aria-selected="false">
-        <strong>Cross-stitch</strong><span>Printable pattern with real thread colours (PDF)</span>
-      </button>
-    </nav>
-
     <div class="grid">
-      <section class="panel controls">
+      <!-- ============ left: input + settings -->
+      <section class="sh"><div class="card step"><div class="in">
+        <h2>Your artwork</h2>
+        <p class="sub" id="modeSub">One character, clear outlines, plain background.</p>
+
         <label class="drop" id="drop">
-          <input type="file" id="file" accept="image/*" hidden>
-          <img id="thumb" alt="" hidden>
-          <div class="drop-hint" id="dropHint">
-            <strong>Drop your character art here</strong>
-            <span>or click to choose · PNG, JPG, WEBP</span>
-          </div>
+          <input type="file" id="file" accept="image/*,.png,.jpg,.jpeg,.webp,.gif,.bmp,.tif,.tiff">
+          <span class="sprite" data-sprite="cookie" data-px="6" aria-hidden="true"></span>
+          <span class="big" id="dropBig">Drop your picture here</span>
+          <span class="small" id="dropSmall">PNG, JPG or WEBP · up to 15 MB · or paste it</span>
+          <span class="btn small" aria-hidden="true">Choose a file</span>
         </label>
 
-        <div class="settings" data-for="cutter">
-          <p class="hint">One character per image. Clean outlines and a plain or transparent background work best.</p>
-          <div class="field">
-            <label for="size">Size <span class="muted">(longest side)</span></label>
-            <div class="range-row">
-              <input type="range" id="size" min="40" max="160" step="1" value="85">
-              <output id="sizeOut">85 mm</output>
-            </div>
+        <div class="file" id="fileCard" hidden>
+          <div class="thumb"><img id="thumb" alt=""><span class="sprite" id="thumbFallback" data-sprite="cookie" data-px="5" hidden></span></div>
+          <div class="fileinfo">
+            <div class="fname" id="fname"></div>
+            <div class="fmeta" id="fmeta"></div>
           </div>
-          <label class="check">
-            <input type="checkbox" id="handle">
-            <span>Add a handle on the stamp <span class="muted">(the printer will need supports)</span></span>
-          </label>
-          <button class="go" id="goCutter" disabled>Make cookie cutter</button>
+          <button class="btn small" id="changeFile" type="button">Change</button>
         </div>
 
+        <div class="alert bad" id="error" role="alert" hidden></div>
+
+        <!-- cookie cutter settings -->
+        <div class="settings" data-for="cutter">
+          <div class="field">
+            <div class="lab"><label for="size">Size</label><output class="val" id="sizeOut" for="size">85 mm</output></div>
+            <input type="range" id="size" min="40" max="160" step="1" value="85">
+            <div class="ends"><span>40 mm</span><span>160 mm</span></div>
+            <div class="hint">Longest side of the cookie.</div>
+          </div>
+          <label class="check"><input type="checkbox" id="handle"><span>Add a handle to the stamp <span class="soft">(needs supports when printing)</span></span></label>
+          <button class="btn primary full go" id="goCutter" type="button" disabled>Bake my cutter</button>
+        </div>
+
+        <!-- cross-stitch settings -->
         <div class="settings" data-for="stitch" hidden>
           <div class="field">
-            <label for="width">Width <span class="muted">(stitches)</span></label>
-            <div class="range-row">
-              <input type="range" id="width" min="20" max="300" step="5" value="100">
-              <output id="widthOut">100</output>
-            </div>
-            <p class="hint" id="widthHint">≈ 18.1 cm wide on 14-count Aida</p>
+            <div class="lab"><label for="width">Width</label><output class="val" id="widthOut" for="width">100 stitches</output></div>
+            <input type="range" id="width" min="20" max="300" step="5" value="100">
+            <div class="ends"><span>20</span><span>300</span></div>
+            <div class="hint" id="widthHint"></div>
           </div>
           <div class="field">
-            <label for="detail">Colours</label>
-            <div class="range-row">
-              <span class="muted small">fewer</span>
-              <input type="range" id="detail" min="1" max="10" step="1" value="5">
-              <span class="muted small">more detail</span>
-            </div>
+            <div class="lab"><label for="colors">Colours</label><output class="val" id="colorsOut" for="colors">8</output></div>
+            <input type="range" id="colors" min="2" max="30" step="1" value="8">
+            <div class="ends"><span>fewer</span><span>more</span></div>
+            <div class="hint">With few colours we keep the ones that matter (eyes, nose, hair) and drop shading first.</div>
           </div>
-          <label class="check">
-            <input type="checkbox" id="keepBg" checked>
-            <span>Keep background</span>
-          </label>
+          <label class="check"><input type="checkbox" id="keepBg" checked><span>Keep background</span></label>
           <div class="field">
-            <label>Threads you have</label>
-            <div class="brands" id="brands"></div>
+            <div class="lab"><span>My threads</span><span class="val" id="ownedCount">none yet</span></div>
+            <div class="row">
+              <button class="btn small" id="editThreads" type="button">Edit my threads</button>
+              <label class="inline-select">Brand to buy:
+                <select id="brand"><option value="DMC">DMC</option><option value="Anchor">Anchor</option></select>
+              </label>
+            </div>
+            <div class="hint" id="ownedHint">Add the threads you own and we'll use them first. Anything missing is shown with the thread to buy.</div>
           </div>
-          <div class="field" id="primaryField" hidden>
-            <label for="primary">Main brand <span class="muted">(others only when they match clearly better)</span></label>
-            <select id="primary"></select>
-          </div>
-          <button class="go" id="goStitch" disabled>Make pattern</button>
+          <button class="btn primary full go" id="goStitch" type="button" disabled>Make my pattern</button>
         </div>
         <p class="note">Free server: the first run after a break can take up to a minute while it wakes up.</p>
-      </section>
+      </div></div></section>
 
-      <section class="panel results" id="results">
+      <!-- ============ right: results -->
+      <section class="sh"><div class="card step"><div class="in results">
         <div class="empty" id="empty">
-          <div class="empty-art" aria-hidden="true">🍪 🧵</div>
-          <p>Upload an image and hit the button. Your result shows up here.</p>
+          <span class="sprite" data-sprite="cookie" data-px="10" aria-hidden="true"></span>
+          <p id="emptyMsg">Add a picture on the left. Your cookie cutter will show up here in 3D.</p>
         </div>
+
         <div class="loading" id="loading" hidden>
-          <div class="spinner"></div>
-          <p id="loadingMsg">Working on it…</p>
+          <span class="sprite bounce" data-sprite="cookie" data-px="10" aria-hidden="true"></span>
+          <p class="big" id="loadingMsg">Baking your cutter…</p>
+          <div class="pbar" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          <p class="soft" id="loadingSlow" hidden>Waking up the free server… this can take up to a minute.</p>
         </div>
-        <div class="error" id="error" hidden></div>
 
         <div id="cutterOut" hidden>
-          <div class="out-head">
-            <h2>Your cookie cutter</h2>
-            <div class="seg" id="viewSeg">
-              <button data-view="both" class="on">Both</button>
-              <button data-view="cutter">Cutter</button>
-              <button data-view="stamp">Stamp</button>
+          <div class="title-row"><h2>Your cookie cutter</h2><span class="chip" id="cutterChip">✓ Ready to print</span></div>
+          <div class="viewer" id="viewer">
+            <div class="vr">
+              <div class="seg sm step" id="viewSeg">
+                <button data-view="both" class="on" type="button">Both</button>
+                <button data-view="cutter" type="button">Cutter</button>
+                <button data-view="stamp" type="button">Stamp</button>
+              </div>
+              <button class="btn small" id="resetView" type="button">Reset view</button>
             </div>
+            <span class="vh">Drag to turn · Scroll to zoom · Right-drag to move</span>
           </div>
-          <div class="viewer" id="viewer"></div>
-          <div class="downloads">
-            <a class="dl" id="dlCutter" download="cutter.stl">Download cutter.stl</a>
-            <a class="dl" id="dlStamp" download="stamp.stl">Download stamp.stl</a>
+          <div class="row dl-row">
+            <a class="btn pink" id="dlCutter" download>⬇ Cutter (STL)</a>
+            <a class="btn pink" id="dlStamp" download>⬇ Stamp (STL)</a>
+            <span class="facts" id="cutterFacts"></span>
           </div>
-          <div class="facts" id="cutterFacts"></div>
-          <details class="outline">
-            <summary>2D outline check</summary>
+          <details>
+            <summary>Check the outline in 2D</summary>
             <div class="svgbox" id="svgbox"></div>
-            <p class="legend-line"><i class="sw red"></i>cutter edge <i class="sw blue"></i>stamp plate <i class="sw green"></i>face lines</p>
+            <p class="legend-line"><i class="ln red"></i>cutter edge <i class="ln blue"></i>stamp plate <i class="ln green"></i>face lines</p>
           </details>
           <details>
             <summary>Printing &amp; using it</summary>
             <ul class="tips">
-              <li>Both files are already oriented for printing. No supports needed (unless you added the handle).</li>
+              <li>Both files are already the right way up for printing. No supports needed (unless you added the handle).</li>
               <li>Use food-safe PLA. Wash by hand in warm water, never in the dishwasher.</li>
-              <li>Cut the cookie, leave the cutter in the dough, drop the stamp inside (lines down) and press. The imprint comes out the same way round as your picture.</li>
+              <li>Cut the cookie, leave the cutter in the dough, drop the stamp inside (lines down) and press. The face comes out the same way round as your picture.</li>
               <li>Dust the stamp with a little flour so it doesn't stick.</li>
             </ul>
           </details>
         </div>
 
         <div id="stitchOut" hidden>
-          <div class="out-head"><h2>Your pattern</h2></div>
-          <div class="stitch-preview"><img id="stitchImg" alt="Cross-stitch preview"></div>
-          <div class="downloads">
-            <a class="dl" id="dlPdf" download="pattern.pdf">Download PDF pattern</a>
-            <a class="dl ghost" id="dlPng" download="pattern-preview.png">Preview PNG</a>
+          <div class="title-row"><h2>Your pattern</h2><span class="chip" id="stitchChip"></span></div>
+          <div class="stitch-grid">
+            <div class="pattern"><canvas id="patCanvas"></canvas></div>
+            <div>
+              <table class="legend">
+                <thead><tr><th></th><th>Thread</th><th class="num">Stitches</th><th class="num">Skeins</th><th></th></tr></thead>
+                <tbody id="legendBody"></tbody>
+              </table>
+              <div id="missing"></div>
+            </div>
           </div>
-          <div class="facts" id="stitchFacts"></div>
-          <table class="legend">
-            <thead><tr><th>Sym</th><th>Thread</th><th>Name</th><th class="num">Stitches</th><th class="num">Skeins</th></tr></thead>
-            <tbody id="legendBody"></tbody>
-          </table>
-          <p class="hint">Skein counts are rough estimates (14-count, 2 strands).</p>
+          <div class="row dl-row">
+            <button class="btn primary" id="dlPdf" type="button">⬇ PDF pattern</button>
+            <button class="btn pink" id="dlPng" type="button">⬇ Preview (PNG)</button>
+            <span class="facts" id="stitchFacts"></span>
+          </div>
+          <p class="soft small-print">Skeins are rough estimates (14-count, 2 strands). Screen colours are approximate.</p>
         </div>
-      </section>
+      </div></div></section>
     </div>
   </main>
+
+  <!-- ============ My threads dialog -->
+  <dialog id="threadsDlg" class="dlg">
+    <div class="card step"><div class="in">
+      <div class="title-row"><h2>My threads</h2><button class="btn small" data-close type="button">Done</button></div>
+      <p class="sub">Saved in this browser. We use these first, and tell you when a colour is missing.</p>
+
+      <div class="dlg-grid">
+        <div>
+          <h3>Add by code</h3>
+          <div class="row">
+            <select id="pasteBrand"><option>DMC</option><option>Anchor</option></select>
+          </div>
+          <textarea id="pasteCodes" rows="3" placeholder="e.g. 310, 321, 702, 3865, B5200"></textarea>
+          <div class="row"><button class="btn small" id="pasteAdd" type="button">Add codes</button><span class="soft" id="pasteMsg"></span></div>
+
+          <h3>Search the catalog</h3>
+          <input type="search" id="catSearch" placeholder="Code or name, e.g. 702 or green">
+          <div class="pick-list" id="catResults"></div>
+
+          <h3>Other brand or custom colour</h3>
+          <div class="custom">
+            <input type="text" id="cBrand" placeholder="Brand (e.g. Nitarna)">
+            <input type="text" id="cCode" placeholder="Code">
+            <input type="color" id="cHex" value="#3a7d44" aria-label="Colour">
+            <button class="btn small" id="cAdd" type="button">Add</button>
+          </div>
+        </div>
+        <div>
+          <div class="title-row"><h3>Your list <span class="soft" id="ownedN"></span></h3><button class="btn small ghost" id="clearOwned" type="button">Clear all</button></div>
+          <div class="owned-list" id="ownedList"></div>
+        </div>
+      </div>
+    </div></div>
+  </dialog>
+
+  <!-- ============ Swap dialog -->
+  <dialog id="swapDlg" class="dlg narrow">
+    <div class="card step"><div class="in">
+      <div class="title-row"><h2 id="swapTitle">Swap colour</h2><button class="btn small" data-close type="button">Cancel</button></div>
+      <input type="search" id="swapSearch" placeholder="Search code or name">
+      <div class="pick-list tall" id="swapList"></div>
+    </div></div>
+  </dialog>
 
   <footer class="wrap foot">
     Thread colours: DMC &amp; Anchor data by <a href="https://chartastitch.com/dmc-color-chart" target="_blank" rel="noopener">ChartAStitch</a> (CC BY 4.0). Screen colours are approximate.
