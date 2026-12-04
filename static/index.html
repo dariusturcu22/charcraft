@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CharCraft</title>
+  <meta name="description" content="Turn character artwork into 3D-printable cookie cutters and cross-stitch patterns.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍪</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/style.css">
+  <script type="importmap">
+  { "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+  } }
+  </script>
+</head>
+<body>
+  <header class="top">
+    <div class="wrap">
+      <div class="brand">
+        <span class="logo" aria-hidden="true">✦</span>
+        <div>
+          <h1>CharCraft</h1>
+          <p>Turn character art into cookie cutters and cross-stitch patterns.</p>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <nav class="modes" role="tablist">
+      <button class="mode active" role="tab" data-mode="cutter" aria-selected="true">
+        <strong>Cookie cutter</strong><span>3D-printable cutter + face stamp (STL)</span>
+      </button>
+      <button class="mode" role="tab" data-mode="stitch" aria-selected="false">
+        <strong>Cross-stitch</strong><span>Printable pattern with real thread colours (PDF)</span>
+      </button>
+    </nav>
+
+    <div class="grid">
+      <section class="panel controls">
+        <label class="drop" id="drop">
+          <input type="file" id="file" accept="image/*" hidden>
+          <img id="thumb" alt="" hidden>
+          <div class="drop-hint" id="dropHint">
+            <strong>Drop your character art here</strong>
+            <span>or click to choose · PNG, JPG, WEBP</span>
+          </div>
+        </label>
+
+        <div class="settings" data-for="cutter">
+          <p class="hint">One character per image. Clean outlines and a plain or transparent background work best.</p>
+          <div class="field">
+            <label for="size">Size <span class="muted">(longest side)</span></label>
+            <div class="range-row">
+              <input type="range" id="size" min="40" max="160" step="1" value="85">
+              <output id="sizeOut">85 mm</output>
+            </div>
+          </div>
+          <label class="check">
+            <input type="checkbox" id="handle">
+            <span>Add a handle on the stamp <span class="muted">(the printer will need supports)</span></span>
+          </label>
+          <button class="go" id="goCutter" disabled>Make cookie cutter</button>
+        </div>
+
+        <div class="settings" data-for="stitch" hidden>
+          <div class="field">
+            <label for="width">Width <span class="muted">(stitches)</span></label>
+            <div class="range-row">
+              <input type="range" id="width" min="20" max="300" step="5" value="100">
+              <output id="widthOut">100</output>
+            </div>
+            <p class="hint" id="widthHint">≈ 18.1 cm wide on 14-count Aida</p>
+          </div>
+          <div class="field">
+            <label for="detail">Colours</label>
+            <div class="range-row">
+              <span class="muted small">fewer</span>
+              <input type="range" id="detail" min="1" max="10" step="1" value="5">
+              <span class="muted small">more detail</span>
+            </div>
+          </div>
+          <label class="check">
+            <input type="checkbox" id="keepBg" checked>
+            <span>Keep background</span>
+          </label>
+          <div class="field">
+            <label>Threads you have</label>
+            <div class="brands" id="brands"></div>
+          </div>
+          <div class="field" id="primaryField" hidden>
+            <label for="primary">Main brand <span class="muted">(others only when they match clearly better)</span></label>
+            <select id="primary"></select>
+          </div>
+          <button class="go" id="goStitch" disabled>Make pattern</button>
+        </div>
+        <p class="note">Free server: the first run after a break can take up to a minute while it wakes up.</p>
+      </section>
+
+      <section class="panel results" id="results">
+        <div class="empty" id="empty">
+          <div class="empty-art" aria-hidden="true">🍪 🧵</div>
+          <p>Upload an image and hit the button. Your result shows up here.</p>
+        </div>
+        <div class="loading" id="loading" hidden>
+          <div class="spinner"></div>
+          <p id="loadingMsg">Working on it…</p>
+        </div>
+        <div class="error" id="error" hidden></div>
+
+        <div id="cutterOut" hidden>
+          <div class="out-head">
+            <h2>Your cookie cutter</h2>
+            <div class="seg" id="viewSeg">
+              <button data-view="both" class="on">Both</button>
+              <button data-view="cutter">Cutter</button>
+              <button data-view="stamp">Stamp</button>
+            </div>
+          </div>
+          <div class="viewer" id="viewer"></div>
+          <div class="downloads">
+            <a class="dl" id="dlCutter" download="cutter.stl">Download cutter.stl</a>
+            <a class="dl" id="dlStamp" download="stamp.stl">Download stamp.stl</a>
+          </div>
+          <div class="facts" id="cutterFacts"></div>
+          <details class="outline">
+            <summary>2D outline check</summary>
+            <div class="svgbox" id="svgbox"></div>
+            <p class="legend-line"><i class="sw red"></i>cutter edge <i class="sw blue"></i>stamp plate <i class="sw green"></i>face lines</p>
+          </details>
+          <details>
+            <summary>Printing &amp; using it</summary>
+            <ul class="tips">
+              <li>Both files are already oriented for printing. No supports needed (unless you added the handle).</li>
+              <li>Use food-safe PLA. Wash by hand in warm water, never in the dishwasher.</li>
+              <li>Cut the cookie, leave the cutter in the dough, drop the stamp inside (lines down) and press. The imprint comes out the same way round as your picture.</li>
+              <li>Dust the stamp with a little flour so it doesn't stick.</li>
+            </ul>
+          </details>
+        </div>
+
+        <div id="stitchOut" hidden>
+          <div class="out-head"><h2>Your pattern</h2></div>
+          <div class="stitch-preview"><img id="stitchImg" alt="Cross-stitch preview"></div>
+          <div class="downloads">
+            <a class="dl" id="dlPdf" download="pattern.pdf">Download PDF pattern</a>
+            <a class="dl ghost" id="dlPng" download="pattern-preview.png">Preview PNG</a>
+          </div>
+          <div class="facts" id="stitchFacts"></div>
+          <table class="legend">
+            <thead><tr><th>Sym</th><th>Thread</th><th>Name</th><th class="num">Stitches</th><th class="num">Skeins</th></tr></thead>
+            <tbody id="legendBody"></tbody>
+          </table>
+          <p class="hint">Skein counts are rough estimates (14-count, 2 strands).</p>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="wrap foot">
+    Thread colours: DMC &amp; Anchor data by <a href="https://chartastitch.com/dmc-color-chart" target="_blank" rel="noopener">ChartAStitch</a> (CC BY 4.0). Screen colours are approximate.
+  </footer>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>
